@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор претрансплантационного риска</title>
+<style>
+  :root {
+    --blue-dark: #0b3b60;
+    --blue: #005b9f;
+    --blue-light: #3399ff;
+    --gray-100: #f4f7fb;
+    --gray-200: #e2eaf3;
+    --text: #1a2533;
+    --text-muted: #5c6c7c;
+    --border: #d0dbe7;
+    --radius: 12px;
+    --shadow: 0 4px 15px rgba(11, 59, 96, 0.05);
+    --shadow-hover: 0 6px 20px rgba(11, 59, 96, 0.1);
+    --transition: all 0.2s ease;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--gray-100);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 24px 16px;
+  }
+
+  .container {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  /* ─── Заголовок страницы с логотипом ─── */
+  .page-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  
+  .header-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  
+  .logo {
+    height: 80px;
+    width: 80px;
+    object-fit: contain;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .header-text {
+    text-align: left;
+  }
+
+  .page-header h1 {
+    font-size: 1.8rem;
+    color: var(--blue-dark);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+  
+  .page-header p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin-top: 4px;
+  }
+
+  /* ─── Макет: форма уже, результаты шире ─── */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 420px; /* Правая колонка расширена до 420px */
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* ─── Карточки (Секции) ─── */
+  .card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px; /* Уменьшили отступы внутри формы */
+    background: #fff;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .section-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: var(--blue);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--blue-dark);
+  }
+
+  .card-body {
+    padding: 12px 16px;
+  }
+
+  /* ─── Элементы ввода ─── */
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .input-group label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--blue-dark);
+  }
+  .input-group input[type="number"],
+  .input-group select {
+    padding: 8px 12px;
+    font-size: 0.95rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    outline: none;
+    transition: var(--transition);
+    width: 100%;
+    max-width: 100%;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .input-group input[type="number"]:focus,
+  .input-group select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(0, 91, 159, 0.1);
+  }
+
+  /* ─── Кастомные чекбоксы и радио ─── */
+  .opt-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .opt-group-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: var(--transition);
+    user-select: none;
+  }
+  .opt:hover {
+    border-color: var(--blue-light);
+    background: var(--gray-100);
+  }
+  
+  .opt input { display: none; }
+
+  .opt:has(input:checked) {
+    border-color: var(--blue);
+    background: #f0f7ff;
+    box-shadow: 0 0 0 1px var(--blue);
+  }
+
+  .opt-indicator {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #b0c0d0;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: var(--transition);
+    background: #fff;
+  }
+  
+  .opt input[type="radio"] + .opt-indicator {
+    border-radius: 50%;
+  }
+  
+  .opt:has(input:checked) .opt-indicator {
+    border-color: var(--blue);
+    background: var(--blue);
+  }
+  
+  .opt:has(input:checked) .opt-indicator::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: #fff;
+    border-radius: 50%;
+  }
+
+  .opt-content {
+    flex: 1;
+    font-size: 0.9rem;
+  }
+
+  .badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 20px;
+    background: var(--gray-200);
+    color: var(--blue-dark);
+    white-space: nowrap;
+  }
+
+  /* ─── Кнопка сброса ─── */
+  .btn-reset {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: #fff;
+    color: var(--blue);
+    border: 2px solid var(--blue);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 8px;
+  }
+  .btn-reset:hover {
+    background: var(--blue);
+    color: #fff;
+  }
+
+  /* ─── Колонка результатов ─── */
+  .results-column {
+    position: sticky;
+    top: 24px;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .results-header {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--blue-dark);
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--gray-200);
+  }
+
+  .result-card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    border-left: 5px solid var(--border);
+    transition: var(--transition);
+  }
+
+  .result-card.hidden { display: none; }
+  
+  .result-card h2 {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+  }
+  
+  .result-score {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  
+  .result-group {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
+  .result-scale {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+    line-height: 1.35;
+  }
+
+  .result-breakdown {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  .result-breakdown summary {
+    cursor: pointer;
+    color: var(--blue);
+    font-weight: 600;
+    outline: none;
+  }
+  .result-breakdown ul {
+    margin-top: 6px;
+    padding-left: 16px;
+  }
+
+  /* ─── Цветовые состояния результатов ─── */
+  .result-card.low { border-left-color: #2e7d32; }
+  .result-card.low .result-score, .result-card.low .result-group { color: #2e7d32; }
+  
+  .result-card.mid { border-left-color: #f9a825; }
+  .result-card.mid .result-score, .result-card.mid .result-group { color: #f9a825; }
+  
+  .result-card.high { border-left-color: #c62828; }
+  .result-card.high .result-score, .result-card.high .result-group { color: #c62828; }
+  
+  .result-card.veryhigh { border-left-color: #000000; }
+  .result-card.veryhigh .result-score, .result-card.veryhigh .result-group { color: #000000; }
+  
+  .result-card.pending { border-left-color: #9aa0a6; opacity: 0.7; }
+  .result-card.pending .result-score, .result-card.pending .result-group { color: #5c6c7c; }
+
+  /* ─── Тултипы ─── */
+  .info-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: 1px;
+    font-size: 0.75rem;
+    color: var(--blue);
+    border: 0px solid var(--blue);
+    border-radius: 50%;
+    cursor: help;
+    position: relative;
+    transition: var(--transition);
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+
+  .info-icon:hover,
+  .info-icon.active {
+    background: var(--blue);
+    color: #fff;
+  }
+
+  .info-icon::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(10% + -60px);
+    right: auto;
+    left: 0;
+    transform: translateY(4px);
+    background: #1a2533;
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    width: 260px;
+    text-align: left;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: normal;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 1000;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  }
+
+  .info-icon::before {
+    content: '';
+    position: absolute;
+    bottom: calc(100% + 4px);
+    right: 5px;
+    left: auto;
+    border: 6px solid transparent;
+    border-top-color: #1a2533;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease;
+    z-index: 1000;
+  }
+
+  .info-icon:hover::after,
+  .info-icon:hover::before,
+  .info-icon.active::after,
+  .info-icon.active::before {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .info-icon:hover::after,
+  .info-icon.active::after {
+    transform: translateY(0);
+  }
+
+  /* ─── Адаптивность ─── */
+  @media (max-width: 1000px) {
+    .main-layout {
+      grid-template-columns: 1fr;
+    }
+    .results-column {
+      position: static;
+      max-height: none;
+    }
+    .header-content {
+      flex-direction: column;
+      text-align: center;
+    }
+    .header-text {
+      text-align: center;
+    }
+    /* На мобильных тултип чуть уже */
+    .info-icon::after {
+      width: 240px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Шапка с логотипом -->
+  <div class="page-header">
+    <div class="header-content">
+      <!-- Убедитесь, что файл называется logo.jpg и лежит рядом с html -->
+      <img src="logo.jpg" alt="Логотип Центр гематологии" class="logo">
+      <div class="header-text">
+        <h1>Калькулятор претрансплантационного риска</h1>
+        <p>Оценка по шкалам HCT-CI/age, CARE-BMT, EBMT, PAM, DRI</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <!-- Левая колонка: Форма (сделана компактнее) -->
+    <div class="form-column">
+      <div class="card">
+        <div class="card-body">
+          <div class="input-group">
+            <label for="age">Возраст, лет</label>
+            <input type="number" id="age" min="0" max="120" placeholder="например, 58">
+          </div>
+        </div>
+      </div>
+
+      <form id="calcForm">
+        <div id="items"></div>
+      </form>
+
+      <button id="resetBtn" class="btn-reset" type="button">Сбросить форму</button>
+    </div>
+
+    <!-- Правая колонка: Результаты (сделана шире) -->
+    <div class="results-column">
+      <h2 class="results-header">Результаты</h2>
+      
+      <div class="result-card hidden" id="hctCard">
+        <h2>
+          HCT-CI/age
+          <span class="info-icon" data-tooltip="Hematopoietic Cell Transplantation Comorbidity Index. Оценивает сопутствующие заболевания и возраст перед аллоТГСК. Чем выше балл — тем выше риск токсичности и смерти, связанной с трансплантацией.">ⓘ</span>
+        </h2>
+        <div class="result-score" id="hctScore">0</div>
+        <div class="result-group" id="hctGroup"></div>
+        <div class="result-scale" id="hctScale"></div>
+        <details class="result-breakdown" id="hctBreakdown"></details>
+      </div>
+
+      <div class="result-card hidden" id="careCard">
+        <h2>
+          CARE-BMT
+          <span class="info-icon" data-tooltip="Composite Age and Risk Evaluation for Bone Marrow Transplantation. Учитывает возраст, расу, сердечно-сосудистые и метаболические факторы для прогноза выживаемости после аллоТГСК.">ⓘ</span>
+        </h2>
+        <div class="result-score" id="careScore">0</div>
+        <div class="result-group" id="careGroup"></div>
+        <div class="result-scale" id="careScale"></div>
+        <details class="result-breakdown" id="careBreakdown"></details>
+      </div>
+
+      <div class="result-card hidden" id="ebmtCard">
+        <h2>
+          EBMT
+          <span class="info-icon" data-tooltip="European Group for Blood and Marrow Transplantation risk score. Учитывает возраст, стадию заболевания, время до ТГСК, тип донора и пол. Позволяет прогнозировать общую выживаемость.">ⓘ</span>
+        </h2>
+        <div class="result-score" id="ebmtScore">0</div>
+        <div class="result-group" id="ebmtGroup"></div>
+        <div class="result-scale" id="ebmtScale"></div>
+        <details class="result-breakdown" id="ebmtBreakdown"></details>
+      </div>
+
+      <div class="result-card hidden" id="pamCard">
+        <h2>
+          PAM
+          <span class="info-icon" data-tooltip="Pre-Transplant Assessment of Mortality. Оценивает вероятность 2-летней смертности после аллоТГСК на основе возраста, донора, заболевания, кондиционирования, функции почек, печени и лёгких.">ⓘ</span>
+        </h2>
+        <div class="result-score" id="pamScore">—</div>
+        <div class="result-group" id="pamGroup"></div>
+        <div class="result-scale" id="pamScale"></div>
+        <details class="result-breakdown" id="pamBreakdown"></details>
+      </div>
+
+      <div class="result-card hidden" id="driCard">
+        <h2>
+          DRI
+          <span class="info-icon" data-tooltip="Disease Risk Index. Классифицирует заболевание и его стадию на низкий, промежуточный и высокий риск. В сочетании даёт общий прогноз 2-летней выживаемости.">ⓘ</span>
+        </h2>
+        <div class="result-score" id="driScore">—</div>
+        <div class="result-group" id="driGroup"></div>
+        <div class="result-scale" id="driScale"></div>
+        <details class="result-breakdown" id="driBreakdown"></details>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CAPS = { cv: 1 };
+
+  // ─── Справочники заболеваний и стадий ───────────────────────────────────
+  const DISEASES = [
+    { id: 'aml_fav',  label: 'ОМЛ благоприятной цитогенетики' },
+    { id: 'aml_int',  label: 'ОМЛ с цитогенетикой промежуточного прогноза' },
+    { id: 'aml_adv',  label: 'ОМЛ неблагоприятной цитогенетики' },
+    { id: 'all',      label: 'ОЛЛ' },
+    { id: 'cml',      label: 'ХМЛ' },
+    { id: 'nhl_ind',  label: 'НХЛ индолентная' },
+    { id: 'nhl_agg',  label: 'НХЛ агрессивная (ДБККЛ/трансформация)' },
+    { id: 'nhl_mcl',  label: 'НХЛ мантийноклеточная' },
+    { id: 'nhl_t',    label: 'Т-клеточная НХЛ' },
+    { id: 'mm',       label: 'Множественная миелома' },
+    { id: 'cll',      label: 'ХЛЛ' },
+    { id: 'mpn',      label: 'МПН (кроме ХМЛ)' },
+    { id: 'aa',       label: 'Апластическая анемия (в т.ч. Анемия Даймонда-Блэкфана)', noStage: true },
+  ];
+
+  const STANDARD_STAGES = [
+    { id: 'untreated', label: 'Нелеченное' },
+    { id: 'pr1',      label: 'ПР1' },
+    { id: 'pr2plus',  label: 'ПР≥2' },
+    { id: 'cr1',      label: 'ЧР1' },
+    { id: 'cr2_ric',  label: 'ЧР≥2 (если RIC)' },
+    { id: 'cr2_mac',  label: 'ЧР≥2 (если MAC)' },
+    { id: 'ind_fail', label: 'Неудача индукции' },
+    { id: 'relapse',  label: 'Рецидив' },
+  ];
+
+  const CML_STAGES = [
+    { id: 'cml_chronic', label: 'Хроническая фаза' },
+    { id: 'cml_accel',   label: 'Фаза акселерации' },
+    { id: 'cml_blast',   label: 'Бластный криз' },
+  ];
+
+  const ALL_STAGES = STANDARD_STAGES.concat(CML_STAGES);
+
+  function getStagesForDisease(diseaseId) {
+    if (diseaseId === 'cml') return CML_STAGES;
+    return STANDARD_STAGES;
+  }
+
+  const DRI_MATRIX = {
+    'low-low':           { risk: 'Низкий',        os: '66%', cls: 'low' },
+    'low-high':          { risk: 'Промежуточный', os: '51%', cls: 'mid' },
+    'intermediate-low':  { risk: 'Промежуточный', os: '51%', cls: 'mid' },
+    'intermediate-high': { risk: 'Высокий',       os: '33%', cls: 'high' },
+    'high-low':          { risk: 'Высокий',       os: '33%', cls: 'high' },
+    'high-high':         { risk: 'Очень высокий', os: '23%', cls: 'veryhigh' },
+  };
+
+  // ─── Логика начисления баллов ─────────────────────────────────────────────
+  function getDiseaseStageScore(diseaseId, stageId) {
+    const result = { ebmt: null, pam: null, driDisease: null, driStage: null };
+    if (!diseaseId) return result;
+
+    const isPR1    = ['pr1', 'cr1', 'untreated'].includes(stageId);
+    const isPR2    = ['pr2plus', 'cr2_ric', 'cr2_mac'].includes(stageId);
+    const isActive = ['ind_fail', 'relapse'].includes(stageId);
+
+    // DRI Disease
+    if (['aml_fav', 'cml', 'cll', 'nhl_ind'].includes(diseaseId)) result.driDisease = 'low';
+    else if (['aml_int', 'nhl_agg', 'nhl_mcl', 'nhl_t', 'mm', 'mpn', 'all'].includes(diseaseId)) result.driDisease = 'intermediate';
+    else if (['aml_adv'].includes(diseaseId)) result.driDisease = 'high';
+
+    // DRI Stage
+    if (result.driDisease) {
+      if (stageId === 'cr2_ric') result.driStage = 'low';
+      else if (stageId === 'cr2_mac') result.driStage = 'high';
+      else if (isActive) result.driStage = 'high';
+      else if (stageId === 'cml_accel' || stageId === 'cml_blast') result.driStage = 'high';
+      else result.driStage = 'low';
+    }
+
+    // PAM
+    if (diseaseId === 'cml') {
+      if (stageId === 'cml_chronic') result.pam = 1;
+      else if (stageId === 'cml_accel') result.pam = 8;
+      else if (stageId === 'cml_blast') result.pam = 12;
+    } else if (diseaseId === 'aa') {
+      result.pam = 1;
+    } else {
+      if (stageId === 'pr1' || stageId === 'pr2plus') result.pam = 8;
+      else result.pam = 12;
+    }
+
+    // EBMT
+    if (diseaseId === 'cml') {
+      if (stageId === 'cml_chronic') result.ebmt = 0;
+      else if (stageId === 'cml_accel') result.ebmt = 1;
+      else if (stageId === 'cml_blast') result.ebmt = 2;
+    } else if (diseaseId === 'aa') {
+      result.ebmt = 0;
+      result.driDisease = null;
+      result.driStage = null;
+    } else {
+      result.ebmt = isPR1 ? 0 : isPR2 ? 1 : 2;
+    }
+
+    return result;
+  }
+
+  // ─── Структура формы ──────────────────────────────────────────────────────
+  const ITEMS = [
+    { section: 'Раса', id: 'race', type: 'checkbox', text: 'Чернокожий', hct: 0, care: 1, ebmt: 0, pam: 0 },
+    
+    { section: 'Дыхательная система', id: 'dyspnea', type: 'radio', text: 'Одышка',
+      options: [
+        { label: 'Нет одышки', hct: 0, care: 0, ebmt: 0, pam: 0 },
+        { label: 'Одышка при небольшой физической нагрузке', hct: 2, care: 0, ebmt: 0, pam: 0 },
+        { label: 'Одышка в покое или потребность в кислородной поддержке', hct: 3, care: 0, ebmt: 0, pam: 0 },
+      ] },
+    { section: 'Дыхательная система', id: 'fev1', type: 'number', text: 'ОФВ1, % от должного', unit: '%', min: 1, max: 200, placeholder: 'например, 75' },
+    { section: 'Дыхательная система', id: 'pamDlco', type: 'radio', text: 'DLCO, % от должного',
+      options: [
+        { label: '— не выбрано —', hct: 0, care: 0, ebmt: 0, pam: null },
+        { label: '> 80%', hct: 0, care: 0, ebmt: 0, pam: 1 },
+        { label: '70–80%', hct: 0, care: 0, ebmt: 0, pam: 1 },
+        { label: '< 70%', hct: 0, care: 0, ebmt: 0, pam: 4 },
+      ] },
+    
+    { section: 'Заболевания сердечно-сосудистой системы', id: 'arr', type: 'checkbox', text: 'Нет', hct: 0, care: 0, ebmt: 0, pam: 0 },
+    { section: 'Заболевания сердечно-сосудистой системы', id: 'arrt', type: 'checkbox', text: 'Мерцательная аритмия или трепетание предсердий, СССУ или желудочковые аритмии', hct: 1, care: 0, ebmt: 0, pam: 0 },
+    { section: 'Заболевания сердечно-сосудистой системы', id: 'ihd', type: 'checkbox', text: 'Ишемическая болезнь сердца или инфаркт миокарда в анамнезе', hct: 1, care: 1, ebmt: 0, pam: 0, hctCap: 'cv' },
+    { section: 'Заболевания сердечно-сосудистой системы', id: 'hf', type: 'checkbox', text: 'Застойная сердечная недостаточность или фракция выброса менее 50%', hct: 1, care: 1, ebmt: 0, pam: 0, hctCap: 'cv' },
+    { section: 'Заболевания сердечно-сосудистой системы', id: 'valve', type: 'checkbox', text: 'Пороки сердца, кроме пролапса митрального клапана', hct: 1, care: 0, ebmt: 0, pam: 0 },
+    { section: 'Заболевания сердечно-сосудистой системы', id: 'pad', type: 'checkbox', text: 'Заболевания периферических артерий', hct: 0, care: 1, ebmt: 0, pam: 0 },
+
+    { section: 'Заболевания ЖКТ', id: 'hepatic', type: 'checkbox', text: 'Нет', hct: 0, care: 0, ebmt: 0, pam: 0 },
+    { section: 'Заболевания ЖКТ', id: 'jir', type: 'checkbox', text: 'Хронический гепатит, билирубин до 1,5 нормы или АЛТ/АСТ до 2,5 нормы', hct: 1, care: 0, ebmt: 0, pam: 0 },
+    { section: 'Заболевания ЖКТ', id: 'jor', type: 'checkbox', text: 'Цирроз, билирубин более 1,5 нормы или АЛТ/АСТ более 2,5 нормы', hct: 3, care: 0, ebmt: 0, pam: 0, hctCap: 'cv' },
+    { section: 'Заболевания ЖКТ', id: 'ha', type: 'checkbox', text: 'Болезнь Крона или язвенный колит', hct: 1, care: 0, ebmt: 0, pam: 0, hctCap: 'cv' },
+    { section: 'Заболевания ЖКТ', id: 'heha', type: 'checkbox', text: 'Язвенная болезнь, требующая лечения', hct: 2, care: 0, ebmt: 0, pam: 0 },
+    { section: 'Заболевания ЖКТ', id: 'pamAlt', type: 'radio', text: 'АЛТ',
+      options: [
+        { label: '≤ 49 ЕД/л', hct: 0, care: 0, ebmt: 0, pam: 1 },
+        { label: '> 49 ЕД/л', hct: 0, care: 0, ebmt: 0, pam: 2 },
+      ] },
+
+    { section: 'Нарушения обмена', id: 'dm', type: 'checkbox', text: 'Нет', hct: 0, care: 0, ebmt: 0, pam: 0 },
+    { section: 'Нарушения обмена', id: 'dmi', type: 'checkbox', text: 'Сахарный диабет, требующий лечения', hct: 1, care: 0, ebmt: 0, pam: 0 },
+    { section: 'Нарушения обмена', id: 'bmi', type: 'checkbox', text: 'Индекс массы тела > 35 кг/м²', hct: 1, care: 0, ebmt: 0, pam: 0 },
+    { section: 'Нарушения обмена', id: 'tg', type: 'checkbox', text: 'Триглицериды > 150 мг/дл (1,7 ммоль/л)', hct: 0, care: 1, ebmt: 0, pam: 0 },
+
+    { section: 'Мочевыделительная система', id: 'renal', type: 'radio', text: 'Функция почек',
+      options: [
+        { label: 'Креатинин ≤ 1,0 мг/дл (≤ 89 мкмоль/л)', hct: 0, care: 0, ebmt: 0, pam: 1 },
+        { label: 'Креатинин 1,0–1,2 мг/дл (89–106 мкмоль/л)', hct: 0, care: 1, ebmt: 0, pam: 1 },
+        { label: 'Креатинин > 1,2 мг/дл (106 мкмоль/л), но ≤ 176 мкмоль/л', hct: 0, care: 1, ebmt: 0, pam: 8 },
+        { label: 'Креатинин > 176 мкмоль/л, диализ или почечный трансплантат', hct: 2, care: 1, ebmt: 0, pam: 8 },
+      ] },
+
+    { section: 'Прочие коморбидные состояния', id: 'otherNone', type: 'checkbox', text: 'Нет', hct: 0, care: 0, ebmt: 0, pam: 0 },
+    { section: 'Прочие коморбидные состояния', id: 'stroke', type: 'checkbox', text: 'ТИА или ОНМК в анамнезе', hct: 1, care: 0, ebmt: 0, pam: 0 },
+    { section: 'Прочие коморбидные состояния', id: 'psych', type: 'checkbox', text: 'Депрессия или тревога, требующие консультации психиатра или лечения', hct: 1, care: 0, ebmt: 0, pam: 0 },
+    { section: 'Прочие коморбидные состояния', id: 'conn', type: 'checkbox', text: 'СКВ, ревматоидный артрит, полимиозит и др. болезни соединительной ткани, требующие лечения', hct: 2, care: 0, ebmt: 0, pam: 0 },
+    { section: 'Прочие коморбидные состояния', id: 'infect', type: 'checkbox', text: 'Инфекционные осложнения, требующие терапии до и после трансплантации', hct: 1, care: 0, ebmt: 0, pam: 0 },
+    { section: 'Прочие коморбидные состояния', id: 'cancer', type: 'checkbox', text: 'Любые опухоли в анамнезе, кроме рака кожи (исключая меланому)', hct: 3, care: 0, ebmt: 0, pam: 0 },
+
+    { section: 'Противоопухолевая терапия', id: 'anthra', type: 'checkbox', text: 'Кумулятивная доза антрациклинов ≥ 250 мг/м²', hct: 0, care: 2, ebmt: 0, pam: 0 },
+
+    { section: 'Заболевание', id: 'disease', type: 'select', text: 'Выберите заболевание', placeholder: '— выберите заболевание —', options: DISEASES.map(d => ({ value: d.id, label: d.label })) },
+    { section: 'Стадия заболевания', id: 'stage', type: 'select', text: 'Выберите стадию', placeholder: '— выберите стадию —', options: STANDARD_STAGES.map(s => ({ value: s.id, label: s.label })) },
+
+    { section: 'Статус заболевания и время до ТГСК', id: 'ebmtTime', type: 'radio', text: 'Время от диагноза до ТГСК',
+      options: [
+        { label: '< 12 месяцев', hct: 0, care: 0, ebmt: 0, pam: 0 },
+        { label: '> 12 месяцев', hct: 0, care: 0, ebmt: 1, pam: 0 },
+        { label: 'Не применимо (в ПР1)', hct: 0, care: 0, ebmt: 0, pam: 0 },
+      ] },
+
+    { section: 'Планируемая трансплантация', id: 'allo', type: 'checkbox', text: 'Планируемая трансплантация аллоГСК', hct: 0, care: 2, ebmt: 0, pam: 0 },
+
+    { section: 'Донор', id: 'donorHla', type: 'radio', text: 'HLA-совместимость донора',
+      options: [
+        { label: 'HLA-совместимый донор', value: 'hla_match', hct: 0, care: 0, ebmt: null, pam: null, badge: 'PAM 1–3' },
+        { label: 'Гаплоидентичный донор', value: 'haplo', hct: 0, care: 0, ebmt: null, pam: 4, badge: 'PAM 4' },
+      ] },
+    { section: 'Донор', id: 'donorRel', type: 'radio', text: 'Родство донора',
+      options: [
+        { label: 'Родственный донор', value: 'related', hct: 0, care: 0, ebmt: 0, pam: null, badge: 'EBMT 0' },
+        { label: 'Неродственный донор', value: 'unrelated', hct: 0, care: 0, ebmt: 1, pam: null, badge: 'EBMT 1' },
+      ] },
+    { section: 'Донор', id: 'ebmtSex', type: 'radio', text: 'Пол донора и реципиента',
+      options: [
+        { label: 'Другие сочетания', hct: 0, care: 0, ebmt: 0, pam: 0 },
+        { label: 'Донор — женщина, реципиент — мужчина', hct: 0, care: 0, ebmt: 1, pam: 0 },
+      ] },
+
+    { section: 'Кондиционирование и риск заболевания', id: 'pamConditioning', type: 'radio', text: 'Режим кондиционирования',
+      options: [
+        { label: '— не выбрано —', hct: 0, care: 0, ebmt: 0, pam: null },
+        { label: 'NMAC / RIC', hct: 0, care: 0, ebmt: 0, pam: 1 },
+        { label: 'MAC без ТОТ', hct: 0, care: 0, ebmt: 0, pam: 4 },
+        { label: 'MAC, ТОТ ≤ 12 Гр', hct: 0, care: 0, ebmt: 0, pam: 8 },
+        { label: 'MAC, ТОТ ≥ 12 Гр', hct: 0, care: 0, ebmt: 0, pam: 9 },
+      ] },
+  ];
+
+  const EXCLUSIVE_GROUPS = [
+    { noneId: 'arr',       ids: ['arrt', 'ihd', 'hf', 'valve', 'pad'] },
+    { noneId: 'hepatic',   ids: ['jir', 'jor', 'ha', 'heha'] },
+    { noneId: 'dm',        ids: ['dmi', 'bmi', 'tg'] },
+    { noneId: 'otherNone', ids: ['stroke', 'psych', 'conn', 'infect', 'cancer'] },
+  ];
+
+  const HCT_GROUPS = [ { max: 0, label: 'Низкий риск', cls: 'low' }, { max: 2, label: 'Промежуточный риск', cls: 'mid' }, { max: 4, label: 'Высокий риск', cls: 'high' }, { max: Infinity, label: 'Крайне высокий риск', cls: 'veryhigh' } ];
+  const HCT_SCALE = '0 — низкий · 1–2 — промежуточный · 3–4 — высокий · ≥ 5 — крайне высокий';
+  const CARE_GROUPS = [ { max: 1, label: 'Низкий риск', cls: 'low' }, { max: 4, label: 'Промежуточный риск', cls: 'mid' }, { max: Infinity, label: 'Высокий риск', cls: 'high' } ];
+  const CARE_SCALE = '0–1 — низкий · 2–4 — промежуточный · ≥ 5 — высокий';
+  const EBMT_GROUPS = [ { max: 1, label: 'Низкий риск', cls: 'low' }, { max: 3, label: 'Промежуточный риск', cls: 'mid' }, { max: 5, label: 'Высокий риск', cls: 'high' }, { max: Infinity, label: 'Очень высокий риск', cls: 'veryhigh' } ];
+  const EBMT_SCALE = '0–1 — низкий · 2–3 — промежуточный · 4–5 — высокий · 6–7 — очень высокий';
+  const PAM_GROUPS = [ { max: 14, label: 'Низкий риск', cls: 'low' }, { max: 20, label: 'Промежуточный риск', cls: 'mid' }, { max: 25, label: 'Высокий риск', cls: 'high' }, { max: Infinity, label: 'Очень высокий риск', cls: 'veryhigh' } ];
+  const PAM_SCALE = '< 15 — низкий · 15–20 — промежуточный · 21–25 — высокий · > 25 — очень высокий';
+
+  // ─── Построение формы ───────────────────────────────────────────────────
+  function optionBadge(op) {
+    if (op.badge) return `<span class="badge">${op.badge}</span>`;
+    const parts = [];
+    if (op.hct)  parts.push('HCT-CI/age ' + op.hct);
+    if (op.care) parts.push('CARE-BMT ' + op.care);
+    if (op.ebmt) parts.push('EBMT ' + op.ebmt);
+    if (op.pam)  parts.push('PAM ' + op.pam);
+    return parts.length ? `<span class="badge">${parts.join(' · ')}</span>` : '';
+  }
+
+  function itemBadge(it) {
+    const parts = [];
+    if (it.hct)  parts.push('HCT-CI/age ' + it.hct);
+    if (it.care) parts.push('CARE-BMT ' + it.care);
+    if (it.ebmt) parts.push('EBMT ' + it.ebmt);
+    if (it.pam)  parts.push('PAM ' + it.pam);
+    return parts.length ? `<span class="badge">${parts.join(' · ')}</span>` : '';
+  }
+
+  function buildForm() {
+    const container = document.getElementById('items');
+    let html = '';
+    let currentSection = null;
+    let sectionNum = 1;
+
+    ITEMS.forEach(it => {
+      if (it.section !== currentSection) {
+        if (currentSection !== null) html += `</div></div>`;
+        const isDonor = it.section === 'Донор';
+        
+        html += `<div class="card" ${isDonor ? 'id="donorSection" style="display: none;"' : ''}>`;
+        html += `<div class="card-header"><span class="section-num">${sectionNum}</span><span class="section-title">${it.section}</span></div>`;
+        html += `<div class="card-body">`;
+        
+        currentSection = it.section;
+        sectionNum++;
+      }
+
+      if (it.type === 'select') {
+        html += `<div class="input-group"><label>${it.text}</label><select id="${it.id}">`;
+        html += `<option value="">${it.placeholder || '— выберите —'}</option>`;
+        it.options.forEach(op => { html += `<option value="${op.value}">${op.label}</option>`; });
+        html += `</select></div>`;
+      } else if (it.type === 'radio') {
+        html += `<div class="opt-group"><div class="opt-group-title">${it.text}</div>`;
+        it.options.forEach((op, i) => {
+          const val = op.value !== undefined ? op.value : i;
+          html += `<label class="opt">
+            <input type="radio" name="${it.id}" value="${val}" ${i === 0 ? 'checked' : ''}>
+            <span class="opt-indicator"></span>
+            <span class="opt-content">${op.label}</span>
+            ${optionBadge(op)}
+          </label>`;
+        });
+        html += `</div>`;
+      } else if (it.type === 'number') {
+        html += `<div class="input-group"><label>${it.text}</label><div style="display:flex; gap:8px; align-items:center;">
+          <input type="number" id="${it.id}" min="${it.min || 1}" max="${it.max || 200}" placeholder="${it.placeholder || ''}">
+          <span>${it.unit || ''}</span>
+          <span class="badge" id="${it.id}Badge"></span>
+        </div></div>`;
+      } else {
+        html += `<div class="opt-group"><label class="opt">
+          <input type="checkbox" data-id="${it.id}">
+          <span class="opt-indicator"></span>
+          <span class="opt-content">${it.text}</span>
+          ${itemBadge(it)}
+        </label></div>`;
+      }
+    });
+
+    if (currentSection !== null) html += `</div></div>`;
+    container.innerHTML = html;
+
+    const alloEl = document.querySelector('input[data-id="allo"]');
+    if (alloEl) {
+      alloEl.addEventListener('change', toggleDonorSection);
+      toggleDonorSection();
+    }
+  }
+
+  function toggleDonorSection() {
+    const alloEl = document.querySelector('input[data-id="allo"]');
+    const donorSection = document.getElementById('donorSection');
+    if (alloEl && donorSection) {
+      donorSection.style.display = alloEl.checked ? 'block' : 'none';
+    }
+  }
+
+  function setupExclusiveGroups() {
+    EXCLUSIVE_GROUPS.forEach(g => {
+      const noneEl = document.querySelector(`input[data-id="${g.noneId}"]`);
+      if (!noneEl) return;
+      const others = g.ids.map(id => document.querySelector(`input[data-id="${id}"]`)).filter(Boolean);
+      
+      noneEl.addEventListener('change', () => {
+        if (noneEl.checked) others.forEach(el => { el.checked = false; });
+      });
+      others.forEach(el => {
+        el.addEventListener('change', () => {
+          if (el.checked) noneEl.checked = false;
+        });
+      });
+    });
+  }
+
+  function rebuildStageOptions() {
+    const diseaseEl = document.getElementById('disease');
+    const stageEl = document.getElementById('stage');
+    if (!diseaseEl || !stageEl) return;
+
+    const diseaseId = diseaseEl.value;
+    const diseaseObj = DISEASES.find(d => d.id === diseaseId);
+    const stageCard = stageEl.closest('.card');
+
+    if (!diseaseId || diseaseObj?.noStage) {
+      if (stageCard) stageCard.style.display = diseaseObj?.noStage ? 'none' : 'block';
+      stageEl.innerHTML = '<option value="">— выберите стадию —</option>';
+    } else {
+      const stages = getStagesForDisease(diseaseId);
+      stageEl.innerHTML = '<option value="">— выберите стадию —</option>' + stages.map(s => `<option value="${s.id}">${s.label}</option>`).join('');
+      if (stageCard) stageCard.style.display = 'block';
+    }
+    updateUI();
+  }
+
+  function updateFev1Badge() {
+    const input = document.getElementById('fev1');
+    const badge = document.getElementById('fev1Badge');
+    if (!input || !badge) return;
+    const raw = input.value;
+    if (raw === '' || isNaN(Number(raw))) { badge.textContent = ''; return; }
+    const v = Number(raw);
+    if (v <= 0 || v > 200) { badge.textContent = ''; return; }
+    const hctPts = v <= 65 ? 3 : v <= 80 ? 2 : 0;
+    const pamPts = v > 80 ? 1 : v >= 70 ? 3 : 6;
+    const parts = [];
+    if (hctPts) parts.push('HCT-CI/age ' + hctPts);
+    parts.push('PAM ' + pamPts);
+    badge.textContent = parts.join(' · ');
+  }
+
+  // ─── Расчет ──────────────────────────────────────────────────────────────
+  function calculateAll() {
+    const age = Number(document.getElementById('age').value) || 0;
+
+    let hct = 0, care = 0, ebmt = 0, pam = 0;
+    const hctParts = [], careParts = [], ebmtParts = [], pamParts = [];
+    const capsUsed = {};
+    let pamIncomplete = false;
+
+    if (age >= 40) { hct += 1; hctParts.push('Возраст ≥ 40 лет — 1'); }
+
+    let careAge = 0;
+    if (age >= 65) careAge = 3;
+    else if (age >= 55) careAge = 2;
+    else if (age >= 50) careAge = 1;
+    if (careAge) { care += careAge; careParts.push(`Возраст ${age} лет — ${careAge}`); }
+
+    let ebmtAge = 0;
+    if (age > 40) ebmtAge = 2;
+    else if (age >= 20) ebmtAge = 1;
+    if (ebmtAge) { ebmt += ebmtAge; ebmtParts.push(`Возраст ${age} лет — ${ebmtAge}`); }
+
+    let pamAge = 1;
+    if (age > 60) pamAge = 5;
+    else if (age >= 50) pamAge = 3;
+    pam += pamAge;
+    pamParts.push(`Возраст ${age} лет — ${pamAge}`);
+
+    const diseaseId = document.getElementById('disease').value;
+    const stageId    = document.getElementById('stage').value;
+    const diseaseObj = DISEASES.find(d => d.id === diseaseId);
+    const stageObj   = ALL_STAGES.find(s => s.id === stageId);
+
+    let dsData = { ebmt: null, pam: null, driDisease: null, driStage: null };
+    let dsReady = false;
+
+    if (diseaseId) {
+      if (diseaseObj?.noStage || stageId) {
+        dsData = getDiseaseStageScore(diseaseId, stageId);
+        dsReady = true;
+      }
+    }
+
+    if (dsData.ebmt != null) { ebmt += dsData.ebmt; ebmtParts.push(`Заболевание/стадия — ${dsData.ebmt}`); }
+    if (dsData.pam != null) { pam += dsData.pam; pamParts.push(`Риск заболевания (PAM) — ${dsData.pam}`); }
+    else if (!dsReady) { pamIncomplete = true; }
+
+    const alloEl = document.querySelector('input[data-id="allo"]');
+    const isAllo = alloEl ? alloEl.checked : false;
+
+    if (isAllo) {
+      const hlaEl = document.querySelector('input[name="donorHla"]:checked');
+      const relEl = document.querySelector('input[name="donorRel"]:checked');
+      const hlaVal = hlaEl ? hlaEl.value : 'hla_match';
+      const relVal = relEl ? relEl.value : 'related';
+
+      if (relVal === 'unrelated') { ebmt += 1; ebmtParts.push('Донор неродственный — 1'); }
+
+      let pamDonor, pamDonorLabel;
+      if (hlaVal === 'haplo') { pamDonor = 4; pamDonorLabel = 'Гаплоидентичный донор'; }
+      else if (relVal === 'unrelated') { pamDonor = 3; pamDonorLabel = 'HLA-совместимый неродственный'; }
+      else { pamDonor = 1; pamDonorLabel = 'HLA-совместимый родственный'; }
+      
+      pam += pamDonor;
+      pamParts.push(`Донор (${pamDonorLabel}) — ${pamDonor}`);
+
+      const sexEl = document.querySelector('input[name="ebmtSex"]:checked');
+      if (sexEl && Number(sexEl.value) === 1) { ebmt += 1; ebmtParts.push('Донор — женщина, реципиент — мужчина — 1'); }
+    }
+
+    const dyspneaEl = document.querySelector('input[name="dyspnea"]:checked');
+    const dyspneaVal = dyspneaEl ? Number(dyspneaEl.value) : 0;
+
+    const fev1Raw = document.getElementById('fev1').value;
+    let fev1Val = null;
+    if (fev1Raw !== '' && !isNaN(Number(fev1Raw))) {
+      const v = Number(fev1Raw);
+      if (v > 0 && v <= 200) fev1Val = v;
+    }
+
+    let hctRespPts = 0, hctRespReason = '';
+    if (dyspneaVal === 2) { hctRespPts = 3; hctRespReason = 'Одышка в покое или O₂'; }
+    else if (fev1Val !== null && fev1Val <= 65) { hctRespPts = 3; hctRespReason = `ОФВ1 ${fev1Val}%`; }
+    else if (dyspneaVal === 1) { hctRespPts = 2; hctRespReason = 'Одышка при небольшой нагрузке'; }
+    else if (fev1Val !== null && fev1Val <= 80) { hctRespPts = 2; hctRespReason = `ОФВ1 ${fev1Val}%`; }
+    
+    if (hctRespPts) { hct += hctRespPts; hctParts.push(`${hctRespReason} — ${hctRespPts}`); }
+
+    if (fev1Val === null) { pamIncomplete = true; }
+    else {
+      let pamFev1Pts = fev1Val > 80 ? 1 : fev1Val >= 70 ? 3 : 6;
+      pam += pamFev1Pts;
+      pamParts.push(`ОФВ1 ${fev1Val}% — ${pamFev1Pts}`);
+    }
+
+    const skip = ['disease', 'stage', 'donorHla', 'donorRel', 'dyspnea', 'fev1', 'ebmtSex'];
+    ITEMS.forEach(it => {
+      if (skip.includes(it.id)) return;
+
+      if (it.type === 'radio') {
+        const el = document.querySelector(`input[name="${it.id}"]:checked`);
+        if (!el) return;
+        const op = it.options.find((o, i) => (o.value !== undefined ? o.value : String(i)) === el.value);
+        if (!op) return;
+        if (op.hct)  { hct  += op.hct;  hctParts.push(`${op.label} — ${op.hct}`); }
+        if (op.care) { care += op.care; careParts.push(`${op.label} — ${op.care}`); }
+        if (op.ebmt) { ebmt += op.ebmt; ebmtParts.push(`${op.label} — ${op.ebmt}`); }
+        if (op.pam === null) { pamIncomplete = true; }
+        else if (op.pam) { pam += op.pam; pamParts.push(`${op.label} — ${op.pam}`); }
+      } else {
+        const el = document.querySelector(`input[data-id="${it.id}"]`);
+        if (!el || !el.checked) return;
+
+        if (it.hct) {
+          if (it.hctCap) {
+            const used = capsUsed[it.hctCap] || 0;
+            const max = CAPS[it.hctCap] ?? Infinity;
+            const add = Math.max(0, Math.min(it.hct, max - used));
+            if (add) { hct += add; capsUsed[it.hctCap] = used + add; hctParts.push(`${it.text} — ${add}`); }
+          } else {
+            hct += it.hct; hctParts.push(`${it.text} — ${it.hct}`);
+          }
+        }
+        if (it.care) { care += it.care; careParts.push(`${it.text} — ${it.care}`); }
+        if (it.ebmt) { ebmt += it.ebmt; ebmtParts.push(`${it.text} — ${it.ebmt}`); }
+        if (it.pam)  { pam  += it.pam;  pamParts.push(`${it.text} — ${it.pam}`); }
+      }
+    });
+
+    let driResult = null, driIncomplete = true, driDiseaseLabel = '', driStageLabel = '';
+    if (dsData.driDisease && dsData.driStage) {
+      driResult = DRI_MATRIX[dsData.driDisease + '-' + dsData.driStage];
+      driIncomplete = false;
+      driDiseaseLabel = dsData.driDisease === 'low' ? 'Низкий' : dsData.driDisease === 'intermediate' ? 'Промежуточный' : 'Высокий';
+      driStageLabel = dsData.driStage === 'low' ? 'Низкий' : 'Высокий';
+    }
+
+    return {
+      hct, care, ebmt, pam, hctParts, careParts, ebmtParts, pamParts, pamIncomplete,
+      driIncomplete, driResult, driDiseaseLabel, driStageLabel,
+      diseaseLabel: diseaseObj?.label || '', stageLabel: stageObj?.label || '',
+    };
+  }
+
+  function pickGroup(groups, score) { return groups.find(g => score <= g.max) || groups[groups.length - 1]; }
+
+  function fillCard(prefix, score, group, scale, parts) {
+    const card = document.getElementById(prefix + 'Card');
+    card.classList.remove('hidden');
+    card.className = 'result-card ' + group.cls;
+    document.getElementById(prefix + 'Score').textContent = score;
+    document.getElementById(prefix + 'Group').textContent = group.label;
+    document.getElementById(prefix + 'Scale').textContent = scale;
+    
+    const list = parts.length ? parts.map(p => `<li>${p}</li>`).join('') : '<li>Ничего не отмечено</li>';
+    document.getElementById(prefix + 'Breakdown').innerHTML = `<summary>Детали расчета</summary><ul>${list}</ul>`;
+  }
+
+  function fillPending(prefix, message, scale) {
+    const card = document.getElementById(prefix + 'Card');
+    card.classList.remove('hidden');
+    card.className = 'result-card pending';
+    document.getElementById(prefix + 'Score').textContent = '—';
+    document.getElementById(prefix + 'Group').textContent = message;
+    document.getElementById(prefix + 'Scale').textContent = scale || '';
+    document.getElementById(prefix + 'Breakdown').innerHTML = '';
+  }
+
+  function fillDriCard(r) {
+    const card = document.getElementById('driCard');
+    card.classList.remove('hidden');
+    
+    if (r.driIncomplete || !r.driResult) {
+      card.className = 'result-card pending';
+      document.getElementById('driScore').textContent = '—';
+      document.getElementById('driGroup').textContent = r.diseaseLabel ? 'Выберите стадию заболевания' : 'Выберите заболевание и стадию';
+      document.getElementById('driScale').textContent = '';
+      document.getElementById('driBreakdown').innerHTML = '';
+      return;
+    }
+    
+    card.className = 'result-card ' + r.driResult.cls;
+    document.getElementById('driScore').textContent = r.driResult.os;
+    document.getElementById('driGroup').textContent = 'Общий риск: ' + r.driResult.risk;
+    document.getElementById('driScale').textContent = `Риск заболевания: ${r.driDiseaseLabel}. Риск стадии: ${r.driStageLabel}.`;
+    
+    document.getElementById('driBreakdown').innerHTML = 
+      `<summary>Детали расчета</summary>
+       <ul>
+        <li>Заболевание: ${r.diseaseLabel}</li>
+        <li>Стадия: ${r.stageLabel}</li>
+        <li>Риск заболевания — ${r.driDiseaseLabel}</li>
+        <li>Риск стадии — ${r.driStageLabel}</li>
+       </ul>`;
+  }
+
+  function updateUI() {
+    const r = calculateAll();
+
+    fillCard('hct', r.hct, pickGroup(HCT_GROUPS, r.hct), HCT_SCALE, r.hctParts);
+    fillCard('care', r.care, pickGroup(CARE_GROUPS, r.care), CARE_SCALE, r.careParts);
+    fillCard('ebmt', r.ebmt, pickGroup(EBMT_GROUPS, r.ebmt), EBMT_SCALE, r.ebmtParts);
+
+    if (r.pamIncomplete) {
+      fillPending('pam', 'Заполните все пункты PAM', PAM_SCALE);
+    } else {
+      fillCard('pam', r.pam, pickGroup(PAM_GROUPS, r.pam), PAM_SCALE, r.pamParts);
+    }
+
+    fillDriCard(r);
+  }
+
+  // ─── Инициализация ───────────────────────────────────────────────────────
+  buildForm();
+  setupExclusiveGroups();
+  
+  const diseaseEl = document.getElementById('disease');
+  if (diseaseEl) diseaseEl.addEventListener('change', rebuildStageOptions);
+
+  const form = document.getElementById('calcForm');
+  form.addEventListener('input', () => { updateFev1Badge(); updateUI(); });
+  form.addEventListener('change', () => { toggleDonorSection(); updateUI(); });
+  
+  const ageInput = document.getElementById('age');
+  if(ageInput) {
+      ageInput.addEventListener('input', () => updateUI());
+      ageInput.addEventListener('change', () => updateUI());
+  }
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    form.reset();
+    if(ageInput) ageInput.value = '';
+    updateFev1Badge();
+    rebuildStageOptions();
+    toggleDonorSection();
+    updateUI();
+    const fev1Badge = document.getElementById('fev1Badge');
+    if (fev1Badge) fev1Badge.textContent = '';
+  });
+
+  // ─── Обработка тултипов для мобильных (по клику) ────────────────────────
+  document.querySelectorAll('.info-icon').forEach(icon => {
+    icon.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.info-icon.active').forEach(i => {
+        if (i !== icon) i.classList.remove('active');
+      });
+      icon.classList.toggle('active');
+    });
+  });
+
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.info-icon.active').forEach(i => i.classList.remove('active'));
+  });
+
+  rebuildStageOptions();
+  updateUI();
+</script>
+
+</body>
+</html>
